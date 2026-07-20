@@ -947,7 +947,7 @@
             document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
             document.querySelectorAll('.config-section').forEach(sec => sec.classList.remove('visible'));
 
-            if (event && event.currentTarget) { event.currentTarget.classList.add('active'); }
+            if (typeof event !== 'undefined' && event && event.currentTarget) { event.currentTarget.classList.add('active'); }
             document.getElementById(panelId).classList.add('visible');
 
             clearInterval(localMockupEffectInterval);
@@ -1270,8 +1270,8 @@
 
                         if (response.status === 200) {
                             const data = await response.json();
-                            if (data && data.item) {
-                                const albumArtUrl = data.item.album.images[0].url;
+                            if (data && data.item && data.item.name) {
+                                const albumArtUrl = data.item.album && data.item.album.images.length > 0 ? data.item.album.images[0].url : "";
                                 const trackName = data.item.name;
 
                                 const label = document.getElementById('spotifyTrackName');
@@ -1289,7 +1289,10 @@
                                     await writeBLE(packet);
                                 }
 
-                                extractColorFromImage(albumArtUrl);
+                                if (albumArtUrl) extractColorFromImage(albumArtUrl);
+                            } else {
+                                const label = document.getElementById('spotifyTrackName');
+                                if (label) label.innerText = "Unsupported track (Ad/Podcast)";
                             }
                         } else if (response.status === 401) {
                             const label = document.getElementById('spotifyTrackName');
@@ -1298,10 +1301,18 @@
                             window.localStorage.removeItem('spotify_token');
                         } else if (response.status === 204) {
                             const label = document.getElementById('spotifyTrackName');
-                            if (label) label.innerText = "Nothing playing";
+                            if (label) label.innerText = "Spotify paused. Play a song!";
+                        } else if (response.status === 403) {
+                            const label = document.getElementById('spotifyTrackName');
+                            if (label) label.innerText = "API Error 403: No Permission";
+                        } else {
+                            const label = document.getElementById('spotifyTrackName');
+                            if (label) label.innerText = `API Error: ${response.status}`;
                         }
                     } catch (err) {
                         console.error("Error fetching track:", err);
+                        const label = document.getElementById('spotifyTrackName');
+                        if (label) label.innerText = "Fatal: " + err.message.substring(0, 25);
                     }
                 }, 3000);
             }

@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeskMate Premium Control</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-grad-start: #060b19;
+            --bg-grad-end: #0c152b;
+            --glass-bg: rgba(30, 41, 59, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --neon-blue: #3b82f6;
+            --neon-green: #10b981;
+            --neon-orange: #f59e0b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #111a36 0%, var(--bg-grad-start) 70%, var(--bg-grad-end) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .phone-wrapper {
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(145deg, #131e3a, #0b1122);
+            border-radius: 40px;
+            padding: 10px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), inset 0 2px 4px rgba(255, 255, 255, 0.1);
+            border: 4px solid #1e293b;
+        }
+
+        .screen {
+            background: #080d1a;
+            border-radius: 32px;
+            padding: 24px 20px;
+            overflow-y: auto;
+            max-height: 850px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(to right, #3b82f6, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .device-mockup-container {
+            perspective: 800px;
+            margin-bottom: 24px;
+        }
+
+        .device-mockup {
+            width: 100%;
+            height: 110px;
+            background: linear-gradient(135deg, #2a2f3d 0%, #151821 100%);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(59, 130, 246, 0.15);
+            transform: rotateX(12deg) rotateY(-8deg);
+            transform-style: preserve-3d;
+            position: relative;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .matrix-screen-emulation {
+            width: 100%;
+            height: 64px;
+            background: #04060b;
+            border-radius: 6px;
+            border: 2px solid #2d3748;
+            box-shadow: inset 0 0 10px #000;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            transition: background 0.3s ease;
+        }
+
+        .matrix-led-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.7) 100%), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0.5) 4px), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0.5) 4px);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .mockup-clock {
+            font-family: monospace;
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--neon-green);
+            text-shadow: 0 0 8px var(--neon-green);
+            margin: 0 auto;
+            display: block;
+        }
+
+        .mockup-calendar-wrapper {
+            display: none;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .mockup-calendar-text {
+            font-family: monospace;
+            font-size: 14px;
+            white-space: nowrap;
+            color: #fff;
+            display: inline-block;
+            animation: scrollMockupCal 10s linear infinite;
+        }
+
+        .mockup-weather-wrapper {
+            display: none;
+            align-items: center;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .mockup-weather-icon {
+            font-size: 20px;
+            color: #f59e0b;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .mockup-weather-text {
+            font-family: monospace;
+            font-size: 15px;
+            white-space: nowrap;
+            color: #fff;
+            animation: scrollMockupWeather 8s linear infinite;
+        }
+
+        .mockup-timer-wrapper {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mockup-timer-digits {
+            font-family: monospace;
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 8px #fff;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .mockup-timer-progress-bg {
+            width: 95%;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .mockup-timer-progress-fill {
+            width: 100%;
+            height: 100%;
+            background: #00b4ff;
+            box-shadow: 0 0 5px #00b4ff;
+            transition: width 1s linear;
+        }
+
+        .mockup-alarm-wrapper {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            color: var(--neon-orange);
+        }
+
+        .mockup-alarm-text {
+            font-family: monospace;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px var(--neon-orange);
+        }
+
+        /* Effects Styles */
+        .mockup-effects-wrapper {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 5;
+            background: transparent;
+        }
+
+        .eff-heartbeat {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #04060b;
+            position: relative;
+        }
+
+        .eff-heartbeat i {
+            font-size: 28px;
+            color: #ef4444;
+            filter: drop-shadow(0 0 8px #ef4444);
+            animation: heartbeatAnim 1.2s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
+        }
+
+        .eff-heartbeat-line {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(239, 68, 68, 0.4) 50%, transparent 100%);
+            width: 30px;
+            height: 100%;
+            animation: scanLine 2s linear infinite;
+        }
+
+        @keyframes heartbeatAnim {
+            0% {
+                transform: scale(0.85);
+                filter: drop-shadow(0 0 4px #ef4444);
+                opacity: 0.7;
+            }
+
+            20% {
+                transform: scale(1.15);
+                filter: drop-shadow(0 0 12px #ef4444);
+                opacity: 1;
+            }
+
+            40% {
+                transform: scale(0.9);
+                filter: drop-shadow(0 0 6px #ef4444);
+                opacity: 0.8;
+            }
+
+            60% {
+                transform: scale(1.25);
+                filter: drop-shadow(0 0 16px #ef4444);
+                opacity: 1;
+            }
+
+            80%,
+            100% {
+                transform: scale(0.85);
+                filter: drop-shadow(0 0 4px #ef4444);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes scanLine {
+            0% {
+                left: -30px;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        .eff-vortex {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 3px double transparent;
+            background-image: linear-gradient(#000, #000), linear-gradient(135deg, #0055ff, #ff0055);
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+            position: absolute;
+            top: 10px;
+            left: calc(50% - 22px);
+            box-shadow: 0 0 15px rgba(0, 85, 255, 0.4);
+            animation: rotateVortex 2.5s linear infinite;
+        }
+
+        @keyframes rotateVortex {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .eff-stream {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            opacity: 0.85;
+            background: radial-gradient(circle at center, transparent 20%, #000 90%);
+        }
+
+        .eff-stream::before,
+        .eff-stream::after {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 100%;
+            top: 0;
+            left: -50%;
+            background-repeat: repeat-x;
+            background-size: 40px 100%;
+        }
+
+        .eff-stream::before {
+            background-image: linear-gradient(45deg, transparent 45%, #ec4899 49%, #ec4899 51%, transparent 55%);
+            animation: moveStream 3s linear infinite;
+        }
+
+        .eff-stream::after {
+            background-image: linear-gradient(-45deg, transparent 45%, #3b82f6 49%, #3b82f6 51%, transparent 55%);
+            animation: moveStream 4s linear infinite reverse;
+        }
+
+        @keyframes moveStream {
+            0% {
+                transform: translateX(0) scaleY(0.8);
+            }
+
+            100% {
+                transform: translateX(-40px) scaleY(1.2);
+            }
+        }
+
+        .eff-starburst {
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(90deg, rgba(239, 68, 68, 0.15) 0px, rgba(239, 68, 68, 0.15) 4px, transparent 4px, transparent 8px);
+            animation: pulseBurst 1.2s steps(4) infinite;
+        }
+
+        @keyframes pulseBurst {
+
+            0%,
+            100% {
+                filter: hue-rotate(0deg) invert(0);
+            }
+
+            50% {
+                filter: hue-rotate(180deg) invert(0.2);
+            }
+        }
+
+        @keyframes scrollMockupWeather {
+            0% {
+                transform: translateX(100px);
+            }
+
+            100% {
+                transform: translateX(-120px);
+            }
+        }
+
+        @keyframes scrollMockupCal {
+            0% {
+                transform: translateX(150px);
+            }
+
+            100% {
+                transform: translateX(-220px);
+            }
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+        .control-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 16px;
+            backdrop-filter: blur(12px);
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .grid-menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .menu-item i {
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        .menu-item.active {
+            border-color: var(--neon-blue);
+            background: rgba(59, 130, 246, 0.15);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
+            transform: scale(1.03);
+        }
+
+        .menu-item.active i {
+            color: var(--neon-blue);
+        }
+
+        .menu-item span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .menu-item.active span {
+            color: var(--text-primary);
+        }
+
+        .config-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .config-section.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="time"] {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-disconnect {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--glass-border);
+            box-shadow: none;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .slider-wrapper {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: #334155;
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+            box-shadow: 0 0 8px #ef4444;
+        }
+
+        .status-dot.connected {
+            background: #10b981;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .effects-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .effect-btn {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--glass-border);
+            padding: 14px 10px;
+            border-radius: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .effect-btn.active {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.15);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone-wrapper">
+        <div class="screen">
+            <div class="header">
+                <h1>DeskMate Portal</h1>
+                <div style="display: flex; align-items: center; font-size: 12px; color: var(--text-secondary);">
+                    <span id="statusIndicator" class="status-dot"></span>
+                    <span id="statusText">Offline</span>
+                </div>
+            </div>
+
+            <div class="device-mockup-container">
+                <div class="device-mockup">
+                    <div class="matrix-screen-emulation" id="emulatedScreen">
+                        <div class="matrix-led-overlay"></div>
+                        <div id="mockupClock" class="mockup-clock">12:00</div>
+                        <div id="mockupCalendar" class="mockup-calendar-wrapper">
+                            <span id="mockupCalendarLabel" class="mockup-calendar-text"></span>
+                        </div>
+                        <div id="mockupWeather" class="mockup-weather-wrapper">
+                            <i class="fa-solid fa-cloud-sun mockup-weather-icon"></i>
+                            <span id="mockupWeatherLabel" class="mockup-weather-text">+25C kochi</span>
+                        </div>
+                        <div id="mockupTimer" class="mockup-timer-wrapper">
+                            <div id="mockupTimerDigits" class="mockup-timer-digits">05:00</div>
+                            <div class="mockup-timer-progress-bg">
+                                <div id="mockupTimerProgress" class="mockup-timer-progress-fill"></div>
+                            </div>
+                        </div>
+                        <div id="mockupAlarm" class="mockup-alarm-wrapper">
+                            <i class="fa-solid fa-bell" style="font-size: 18px; margin-bottom: 4px;"></i>
+                            <div id="mockupAlarmDigits" class="mockup-alarm-text">07:30</div>
+                        </div>
+                        <div id="mockupSpotify" class="mockup-weather-wrapper"
+                            style="display: none; align-items: center; justify-content: center; flex-direction: column; gap: 5px;">
+                            <i class="fa-brands fa-spotify" style="font-size: 20px; color: #1db954;"></i>
+                            <span id="mockupSpotifyLabel" class="mockup-weather-text">Spotify</span>
+                        </div>
+                        <div id="mockupEffects" class="mockup-effects-wrapper"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="connectBtn" class="btn" style="margin-bottom: 20px;">
+                <i class="fa-solid fa-bluetooth"></i> Initialize Connection
+            </button>
+
+            <div class="grid-menu">
+                <div class="menu-item active" onclick="switchMode(0, 'clockPanel')">
+                    <i class="fa-regular fa-clock"></i><span>Clock</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(1, 'datePanel')">
+                    <i class="fa-regular fa-calendar"></i><span>Calendar</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(3, 'textPanel')">
+                    <i class="fa-solid fa-font"></i><span>Message</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(4, 'weatherPanel')">
+                    <i class="fa-solid fa-cloud-sun-rain"></i><span>Weather</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(5, 'timerPanel')">
+                    <i class="fa-solid fa-hourglass-half"></i><span>Timer</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(6, 'effectsPanel')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i><span>Effects</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(7, 'alarmPanel')">
+                    <i class="fa-solid fa-bell"></i><span>Alarm</span>
+                </div>
+                <div class="menu-item" onclick="switchMode(8, 'spotifyPanel')">
+                    <i class="fa-brands fa-spotify"></i><span>Spotify</span>
+                </div>
+            </div>
+
+            <div class="control-card">
+                <div id="clockPanel" class="config-section visible">
+                    <label>Voxel Display Color</label>
+                    <div class="slider-wrapper" style="display: flex; align-items: center; gap: 12px;">
+                        <input type="color" id="systemColor" value="#00ff64"
+                            style="border: none; width: 50px; height: 40px; border-radius: 8px; background: none; cursor: pointer;"
+                            oninput="updateColor(this.value)">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Select custom
+                            color hex</span>
+                    </div>
+                    <label>Hardware Brightness</label>
+                    <div class="slider-wrapper">
+                        <input type="range" class="brightness-slider" min="5" max="150" value="35"
+                            oninput="updateBrightness(this.value)">
+                    </div>
+                </div>
+
+                <div id="datePanel" class="config-section">
+                    <label>Date Layout Engine</label>
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.5;">
+                        Automatically synchronizes with your connected device’s calendar systems to display complete
+                        date details on screen.
+                    </p>
+                </div>
+
+                <div id="textPanel" class="config-section">
+                    <label>Message Content</label>
+                    <input type="text" id="scrollTextInput" placeholder="Type a custom scrolling alert...">
+                    <button class="btn" onclick="sendScrollText()"><i class="fa-solid fa-paper-plane"></i> Push
+                        Message</button>
+                </div>
+
+                <div id="weatherPanel" class="config-section">
+                    <label>Geolocated Weather State</label>
+                    <input type="text" id="weatherTemp" value="+25C kochi" placeholder="Format: +25C City">
+                    <button class="btn btn-secondary" onclick="triggerManualWeather()"><i
+                            class="fa-solid fa-location-crosshairs"></i> Refresh Weather</button>
+                </div>
+
+                <div id="timerPanel" class="config-section">
+                    <label>Target Duration (Minutes)</label>
+                    <input type="number" id="timerMinutes" value="5" min="1" max="99">
+                    <button class="btn" onclick="controlTimer(1)"><i class="fa-solid fa-hourglass-start"></i> Sync
+                        Target Time</button>
+                    <div class="flex-row">
+                        <button class="btn" style="background: linear-gradient(135deg, #10b981, #059669);"
+                            onclick="controlTimer(2)"><i class="fa-solid fa-play"></i> Start</button>
+                        <button class="btn" style="background: linear-gradient(135deg, #f59e0b, #d97706);"
+                            onclick="controlTimer(3)"><i class="fa-solid fa-pause"></i> Pause</button>
+                    </div>
+                    <button class="btn btn-secondary" style="margin-top: 10px;" onclick="controlTimer(4)"><i
+                            class="fa-solid fa-rotate-left"></i> Reset</button>
+                </div>
+
+                <div id="effectsPanel" class="config-section">
+                    <label>Active Premium Light Effect</label>
+                    <div class="effects-list">
+                        <button class="effect-btn" id="eff1" onclick="triggerLightEffect(1)"><i class="fa-solid fa-bolt"
+                                style="color: #fbbf24;"></i><span>Strobe Light</span></button>
+                        <button class="effect-btn" id="eff2" onclick="triggerLightEffect(2)"><i
+                                class="fa-solid fa-shield-halved" style="color: #3b82f6;"></i><span>Police
+                                Siren</span></button>
+                        <button class="effect-btn" id="eff3" onclick="triggerLightEffect(3)"><i
+                                class="fa-solid fa-terminal" style="color: #10b981;"></i><span>Matrix
+                                Rain</span></button>
+                        <button class="effect-btn" id="eff4" onclick="triggerLightEffect(4)"><i
+                                class="fa-solid fa-rainbow" style="color: #a855f7;"></i><span>Rainbow
+                                Lava</span></button>
+                        <button class="effect-btn" id="eff5" onclick="triggerLightEffect(5)"><i
+                                class="fa-solid fa-heart" style="color: #ef4444;"></i><span>Heart Beat</span></button>
+                        <button class="effect-btn" id="eff6" onclick="triggerLightEffect(6)"><i
+                                class="fa-solid fa-circle-notch" style="color: #ec4899;"></i><span>Plasma
+                                Vortex</span></button>
+                        <button class="effect-btn" id="eff7" onclick="triggerLightEffect(7)"><i
+                                class="fa-solid fa-bezier-curve" style="color: #a855f7;"></i><span>Cyber
+                                Stream</span></button>
+                        <button class="effect-btn" id="eff8" onclick="triggerLightEffect(8)"><i class="fa-solid fa-star"
+                                style="color: #ef4444;"></i><span>Star Burst</span></button>
+                        <button class="effect-btn" id="eff9" onclick="triggerLightEffect(9)"><i
+                                class="fa-solid fa-palette" style="color: #10b981;"></i><span>Solid
+                                Colour</span></button>
+                    </div>
+
+                    <div id="solidColorPickerWrapper" style="display: none; margin-bottom: 16px;">
+                        <label>Pick Solid Colour</label>
+                        <div class="slider-wrapper" style="display: flex; align-items: center; gap: 12px;">
+                            <input type="color" id="solidColorInput" value="#ffffff"
+                                style="border: none; width: 50px; height: 40px; border-radius: 8px; background: none; cursor: pointer;"
+                                oninput="sendSolidColor(this.value)">
+                            <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Select fill
+                                color</span>
+                        </div>
+                    </div>
+
+                    <label>Effects Intensity Brightness</label>
+                    <div class="slider-wrapper">
+                        <input type="range" class="brightness-slider" min="5" max="150" value="35"
+                            oninput="updateBrightness(this.value)">
+                    </div>
+                </div>
+
+                <div id="alarmPanel" class="config-section">
+                    <label>Set Daily Alarm Time</label>
+                    <input type="time" id="alarmTimeInput" value="07:30">
+
+                    <div
+                        style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px; background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 12px;">
+                        <input type="checkbox" id="alarmEnableToggle"
+                            style="width: 20px; height: 20px; cursor: pointer;">
+                        <label for="alarmEnableToggle"
+                            style="margin-bottom: 0; cursor: pointer; text-transform: none; font-size: 14px;">Enable
+                            Alarm State</label>
+                    </div>
+
+                    <button class="btn" onclick="syncAlarmToDevice()"><i class="fa-solid fa-floppy-disk"></i> Save &
+                        Sync Alarm</button>
+                </div>
+
+                <div id="spotifyPanel" class="config-section">
+                    <label>Spotify Authentication</label>
+                    <button class="btn"
+                        style="background: linear-gradient(135deg, #1db954, #1ed760); color: #fff; margin-bottom: 15px;"
+                        onclick="loginToSpotify()">
+                        <i class="fa-brands fa-spotify"></i> Connect Spotify
+                    </button>
+
+                    <label>Now Playing (updates every 3s)</label>
+                    <div
+                        style="background: rgba(15, 23, 42, 0.5); padding: 12px; border-radius: 12px; text-align: center;">
+                        <span id="spotifyTrackName" style="color: #fff; font-size: 13px; font-family: monospace;">Not
+                            authenticated</span>
+                        <div id="spotifyColorPreview"
+                            style="width: 100%; height: 24px; border-radius: 6px; margin-top: 10px; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 10px; font-family: monospace;">
+                            Color Sample</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SERVICE_UUID = "4fa10001-e89b-4a9e-912c-21a7420896aa";
+        const CHARACTERISTIC_UUID = "4fa10002-e89b-4a9e-912c-21a7420896aa";
+
+        let bleDevice = null, bleChar = null, activeMode = 0;
+        let uiHexColor = "#00ff64", timerValSeconds = 300, timerRemainingVal = 300;
+        let timerRunningState = false, timerInterval = null, localMockupEffectInterval = null;
+
+        setInterval(() => {
+            const now = new Date();
+            if (document.getElementById('mockupClock') && activeMode === 0) {
+                document.getElementById('mockupClock').innerText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            }
+        }, 1000);
+
+        document.getElementById('connectBtn').addEventListener('click', async () => {
+            if (bleDevice && bleDevice.gatt.connected) { await bleDevice.gatt.disconnect(); onDisconnected(); return; }
+            try {
+                bleDevice = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE_UUID] }], optionalServices: [SERVICE_UUID] });
+                document.getElementById('statusText').innerText = "Connecting...";
+                const server = await bleDevice.gatt.connect();
+                const service = await server.getPrimaryService(SERVICE_UUID);
+                bleChar = await service.getCharacteristic(CHARACTERISTIC_UUID);
+                document.getElementById('statusText').innerText = "DeskMate Connected";
+                document.getElementById('statusIndicator').className = "status-dot connected";
+                document.getElementById('connectBtn').innerHTML = '<i class="fa-solid fa-unlink"></i> Disconnect';
+                document.getElementById('connectBtn').classList.add('btn-disconnect');
+                bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+                await syncRtcClock();
+                await fetchAndAutoTransmitWeather();
+            } catch (err) { document.getElementById('statusText').innerText = "Failed"; }
+        });
+
+        function onDisconnected() {
+            bleDevice = null; bleChar = null;
+            document.getElementById('statusText').innerText = "Offline";
+            document.getElementById('statusIndicator').className = "status-dot";
+            document.getElementById('connectBtn').innerHTML = '<i class="fa-solid fa-bluetooth"></i> Initialize Connection';
+            document.getElementById('connectBtn').classList.remove('btn-disconnect');
+        }
+
+        async function writeBLE(arrayBuffer) {
+            if (!bleChar) return;
+            try { await bleChar.writeValueWithoutResponse(arrayBuffer); } catch (e) { console.error(e); }
+        }
+
+        async function syncRtcClock() {
+            const now = new Date();
+            const packet = new Uint8Array([
+                0x04, now.getHours(), now.getMinutes(), now.getSeconds(),
+                now.getDate(), now.getDay(), (now.getFullYear() >> 8) & 0xFF, now.getFullYear() & 0xFF, now.getMonth() + 1
+            ]);
+            await writeBLE(packet);
+        }
+
+        async function fetchAndAutoTransmitWeather() {
+            if (!navigator.geolocation) {
+                await transmitWeatherString(" +25C Kochi");
+                await forceActiveDisplayMode(activeMode);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                try {
+                    const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&current_weather=true`);
+                    const wData = await wRes.json();
+                    const gRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`);
+                    const gData = await gRes.json();
+                    const payload = ` +${Math.round(wData.current_weather.temperature)}C ${gData.city || gData.locality || "Local"}`;
+
+                    document.getElementById('weatherTemp').value = payload.trim();
+                    document.getElementById('mockupWeatherLabel').innerText = payload.trim();
+
+                    await transmitWeatherString(payload);
+                    await forceActiveDisplayMode(activeMode);
+                } catch (e) {
+                    await transmitWeatherString(" +25C Kochi");
+                    await forceActiveDisplayMode(activeMode);
+                }
+            }, async () => {
+                await transmitWeatherString(" +25C Kochi");
+                await forceActiveDisplayMode(activeMode);
+            });
+        }
+
+        async function forceActiveDisplayMode(modeIndex) {
+            const packet = new Uint8Array([0x03, modeIndex]);
+            await writeBLE(packet);
+        }
+
+        async function transmitWeatherString(weatherStr) {
+            const encoder = new TextEncoder();
+            const textBytes = encoder.encode(weatherStr);
+            const packet = new Uint8Array(2 + textBytes.length);
+            packet[0] = 0x07; packet[1] = 0x01; packet.set(textBytes, 2);
+            await writeBLE(packet);
+        }
+
+        async function triggerManualWeather() {
+            const inputVal = document.getElementById('weatherTemp').value;
+            document.getElementById('mockupWeatherLabel').innerText = inputVal;
+            await transmitWeatherString(inputVal);
+        }
+
+        async function switchMode(modeId, panelId) {
+            activeMode = modeId;
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.config-section').forEach(sec => sec.classList.remove('visible'));
+
+            if (event && event.currentTarget) { event.currentTarget.classList.add('active'); }
+            document.getElementById(panelId).classList.add('visible');
+
+            clearInterval(localMockupEffectInterval);
+            document.getElementById('emulatedScreen').style.background = "#04060b";
+            document.getElementById('mockupEffects').style.display = "none";
+            document.getElementById('mockupEffects').innerHTML = "";
+
+            document.getElementById('mockupClock').style.display = (modeId === 0) ? "block" : "none";
+
+            if (modeId === 1) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('mockupCalendarLabel').innerText = new Date().toLocaleDateString('en-US', options);
+                document.getElementById('mockupCalendar').style.display = "block";
+            } else {
+                document.getElementById('mockupCalendar').style.display = "none";
+            }
+
+            if (modeId === 3) {
+                document.getElementById('mockupClock').innerText = "";
+                document.getElementById('mockupClock').style.display = "block";
+            }
+            document.getElementById('mockupWeather').style.display = (modeId === 4) ? "flex" : "none";
+            document.getElementById('mockupTimer').style.display = (modeId === 5) ? "flex" : "none";
+            document.getElementById('mockupAlarm').style.display = (modeId === 7) ? "flex" : "none";
+            document.getElementById('mockupSpotify').style.display = (modeId === 8) ? "flex" : "none";
+
+            await forceActiveDisplayMode(modeId);
+        }
+
+        async function updateColor(hexColor) {
+            uiHexColor = hexColor;
+            document.getElementById('mockupClock').style.color = hexColor;
+            document.getElementById('mockupClock').style.textShadow = `0 0 8px ${hexColor}`;
+            const packet = new Uint8Array([0x01, parseInt(hexColor.substr(1, 2), 16), parseInt(hexColor.substr(3, 2), 16), parseInt(hexColor.substr(5, 2), 16)]);
+            await writeBLE(packet);
+        }
+
+        async function updateBrightness(val) {
+            document.querySelectorAll('.brightness-slider').forEach(slider => slider.value = val);
+            document.querySelector('.matrix-screen-emulation').style.opacity = Math.max(0.3, val / 150);
+            const packet = new Uint8Array([0x02, parseInt(val)]);
+            await writeBLE(packet);
+        }
+
+        async function sendScrollText() {
+            const textVal = document.getElementById('scrollTextInput').value;
+            if (!textVal.trim()) return;
+            activeMode = 2;
+            document.getElementById('mockupClock').innerText = textVal;
+            const encoder = new TextEncoder();
+            const rawStrBytes = encoder.encode(textVal);
+            const packet = new Uint8Array(1 + rawStrBytes.length);
+            packet[0] = 0x06; packet.set(rawStrBytes, 1);
+            await writeBLE(packet);
+        }
+
+        async function controlTimer(actionCode) {
+            const minutesSet = parseInt(document.getElementById('timerMinutes').value) || 5;
+            if (actionCode === 1) {
+                timerValSeconds = minutesSet * 60; timerRemainingVal = timerValSeconds; timerRunningState = false;
+                clearInterval(timerInterval); updateMockupTimerDisplay();
+            } else if (actionCode === 2) {
+                timerRunningState = true; clearInterval(timerInterval);
+                timerInterval = setInterval(() => { if (timerRemainingVal > 0) { timerRemainingVal--; updateMockupTimerDisplay(); } else { timerRunningState = false; clearInterval(timerInterval); } }, 1000);
+            } else if (actionCode === 3) { timerRunningState = false; clearInterval(timerInterval); }
+            else if (actionCode === 4) { timerRemainingVal = timerValSeconds; timerRunningState = false; clearInterval(timerInterval); updateMockupTimerDisplay(); }
+            const packet = new Uint8Array([0x08, actionCode, (minutesSet >> 8) & 0xFF, minutesSet & 0xFF, 0x00]);
+            await writeBLE(packet);
+        }
+
+        function updateMockupTimerDisplay() {
+            document.getElementById('mockupTimerDigits').innerText = `${String(Math.floor(timerRemainingVal / 60)).padStart(2, '0')}:${String(timerRemainingVal % 60).padStart(2, '0')}`;
+            document.getElementById('mockupTimerProgress').style.width = `${timerValSeconds > 0 ? (timerRemainingVal / timerValSeconds) * 100 : 0}%`;
+        }
+
+        async function sendSolidColor(hexVal) {
+            document.getElementById('emulatedScreen').style.background = hexVal;
+            const r = parseInt(hexVal.substr(1, 2), 16);
+            const g = parseInt(hexVal.substr(3, 2), 16);
+            const b = parseInt(hexVal.substr(5, 2), 16);
+
+            // Command structure: [0x09 (Light effect action), 0x09 (Solid Colour mode), R, G, B]
+            const packet = new Uint8Array([0x09, 0x09, r, g, b]);
+            await writeBLE(packet);
+        }
+
+        async function syncAlarmToDevice() {
+            const timeVal = document.getElementById('alarmTimeInput').value;
+            const isEnabled = document.getElementById('alarmEnableToggle').checked ? 1 : 0;
+
+            if (!timeVal) return;
+            const [hours, minutes] = timeVal.split(':').map(Number);
+
+            document.getElementById('mockupAlarmDigits').innerText = timeVal;
+
+            // Command structure: [0x0A (Alarm command), Enabled (1/0), Hour, Minute]
+            const packet = new Uint8Array([0x0A, isEnabled, hours, minutes]);
+            await writeBLE(packet);
+        }
+
+        async function triggerLightEffect(effectId) {
+            document.querySelectorAll('.effect-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`eff${effectId}`).classList.add('active');
+
+            document.getElementById('mockupClock').style.display = "none";
+            document.getElementById('mockupCalendar').style.display = "none";
+            document.getElementById('mockupWeather').style.display = "none";
+            document.getElementById('mockupTimer').style.display = "none";
+            document.getElementById('mockupAlarm').style.display = "none";
+
+            const screenEl = document.getElementById('emulatedScreen');
+            const effectsOverlay = document.getElementById('mockupEffects');
+            const colorPickerWrapper = document.getElementById('solidColorPickerWrapper');
+
+            effectsOverlay.style.display = "block";
+            effectsOverlay.innerHTML = "";
+            clearInterval(localMockupEffectInterval);
+
+            if (effectId === 9) {
+                colorPickerWrapper.style.display = "block";
+                sendSolidColor(document.getElementById('solidColorInput').value);
+                return;
+            } else {
+                colorPickerWrapper.style.display = "none";
+                screenEl.style.background = "#04060b";
+            }
+
+            let toggle = false, hueOffset = 0;
+
+            if (effectId === 1) {
+                const strobeColors = ["#ff0000", "#0000ff", "#ffffff", "#ffb400"];
+                let colorIdx = 0;
+                localMockupEffectInterval = setInterval(() => {
+                    toggle = !toggle;
+                    screenEl.style.background = toggle ? strobeColors[colorIdx] : "#04060b";
+                    if (!toggle) colorIdx = (colorIdx + 1) % strobeColors.length;
+                }, 100);
+            } else if (effectId === 2) {
+                localMockupEffectInterval = setInterval(() => { toggle = !toggle; screenEl.style.background = toggle ? "linear-gradient(90deg, #ff0000 50%, #0000ff 50%)" : "linear-gradient(90deg, #0000ff 50%, #ff0000 50%)"; }, 180);
+            } else if (effectId === 3) {
+                effectsOverlay.innerHTML = '<div style="color: #10b981; font-family: monospace; font-size: 8px; text-align: center; margin-top: 4px;">1010101010111101</div>';
+                localMockupEffectInterval = setInterval(() => { if (effectsOverlay.firstChild) effectsOverlay.firstChild.innerHTML = Array.from({ length: 3 }, () => Math.random().toString(2).substring(2, 18)).join('<br>'); }, 200);
+            } else if (effectId === 4) {
+                localMockupEffectInterval = setInterval(() => { hueOffset = (hueOffset + 5) % 360; screenEl.style.background = `linear-gradient(${hueOffset}deg, #ef4444, #3b82f6, #10b981, #f59e0b)`; }, 40);
+            } else if (effectId === 5) {
+                effectsOverlay.innerHTML = '<div class="eff-heartbeat"><i class="fa-solid fa-heart"></i><div class="eff-heartbeat-line"></div></div>';
+            } else if (effectId === 6) {
+                effectsOverlay.innerHTML = '<div class="eff-vortex"></div>';
+            } else if (effectId === 7) {
+                effectsOverlay.innerHTML = '<div class="eff-stream"></div>';
+            } else if (effectId === 8) {
+                effectsOverlay.innerHTML = '<div class="eff-starburst"></div>';
+            }
+
+            const packet = new Uint8Array([0x09, effectId]);
+            await writeBLE(packet);
+        }
+
+        // ============== SPOTIFY INTEGRATION LOGIC ============== //
+        const SPOTIFY_CLIENT_ID = 'b3b2f87b2f0a4b76baed83c63ff315f4';
+        const isLocal = window.location.href.includes('127.0.0.1') || window.location.href.includes('localhost');
+        const SPOTIFY_REDIRECT_URI = isLocal ? 'http://127.0.0.1:3000/' : 'https://quantumotionoffic.github.io/led-box-/';
+        const SPOTIFY_SCOPES = 'user-read-currently-playing';
+
+        const generateRandomString = (length) => {
+            const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            const values = crypto.getRandomValues(new Uint8Array(length));
+            return values.reduce((acc, x) => acc + possible[x % possible.length], "");
+        }
+
+        const sha256 = async (plain) => {
+            const encoder = new TextEncoder()
+            const data = encoder.encode(plain)
+            return window.crypto.subtle.digest('SHA-256', data)
+        }
+
+        const base64encode = (input) => {
+            return btoa(String.fromCharCode(...new Uint8Array(input)))
+                .replace(/=/g, '')
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_');
+        }
+
+        async function loginToSpotify() {
+            const codeVerifier = generateRandomString(64);
+            window.localStorage.setItem('spotify_code_verifier', codeVerifier);
+            const hashed = await sha256(codeVerifier);
+            const codeChallenge = base64encode(hashed);
+
+            const authUrl = new URL("https://accounts.spotify.com/authorize")
+            const params = {
+                response_type: 'code',
+                client_id: SPOTIFY_CLIENT_ID,
+                scope: SPOTIFY_SCOPES,
+                code_challenge_method: 'S256',
+                code_challenge: codeChallenge,
+                redirect_uri: SPOTIFY_REDIRECT_URI,
+            }
+            authUrl.search = new URLSearchParams(params).toString();
+            window.location.href = authUrl.toString();
+        }
+
+        async function applySpotifyPKCEAuth() {
+            const urlParams = new URLSearchParams(window.location.search);
+            let code = urlParams.get('code');
+
+            if (code) {
+                let codeVerifier = window.localStorage.getItem('spotify_code_verifier');
+                const payload = {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        client_id: SPOTIFY_CLIENT_ID,
+                        grant_type: 'authorization_code',
+                        code: code,
+                        redirect_uri: SPOTIFY_REDIRECT_URI,
+                        code_verifier: codeVerifier,
+                    }),
+                }
+
+                try {
+                    const body = await fetch("https://accounts.spotify.com/api/token", payload);
+                    const response = await body.json();
+
+                    if (response.access_token) {
+                        window.localStorage.setItem('spotify_token', response.access_token);
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                        return response.access_token;
+                    }
+                } catch (e) {
+                    console.error("Token exchange failed", e);
+                }
+            }
+            return window.localStorage.getItem('spotify_token');
+        }
+
+        function extractColorFromImage(url) {
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+                // Downscale image to 50x50 to make calculation instantly fast
+                canvas.width = 50;
+                canvas.height = 50;
+                ctx.drawImage(img, 0, 0, 50, 50);
+
+                try {
+                    const imgData = ctx.getImageData(0, 0, 50, 50).data;
+                    let r = 0, g = 0, b = 0, count = 0;
+
+                    // Average the RGB values of all pixels
+                    for (let i = 0; i < imgData.length; i += 4) {
+                        r += imgData[i];
+                        g += imgData[i + 1];
+                        b += imgData[i + 2];
+                        count++;
+                    }
+
+                    r = Math.floor(r / count);
+                    g = Math.floor(g / count);
+                    b = Math.floor(b / count);
+
+                    sendColorToLEDBox(r, g, b);
+                } catch (e) {
+                    console.error("Color extraction issue", e);
+                }
+            };
+            img.src = url;
+        }
+
+        function sendColorToLEDBox(r, g, b) {
+            // 1. Convert to a hex string format
+            const hexColor = "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+
+            // 2. Route this hex color to existing UI indicators
+            const preview = document.getElementById('spotifyColorPreview');
+            if (preview) {
+                preview.style.background = hexColor;
+                preview.innerText = hexColor.toUpperCase();
+            }
+
+            const colorPickerInput = document.getElementById('systemColor');
+            if (colorPickerInput) {
+                colorPickerInput.value = hexColor;
+            }
+
+            // 3. Package the payload to send downstream to the hardware
+            if (activeMode === 8 && bleChar) {
+                console.log(`Sending Hex ${hexColor} to DeskMate device...`);
+                updateColor(hexColor);
+            }
+        }
+
+        let spotifyToken = null;
+
+        (async function initializeSpotify() {
+            spotifyToken = await applySpotifyPKCEAuth();
+            if (spotifyToken) {
+                const trackLabel = document.getElementById('spotifyTrackName');
+                if (trackLabel) trackLabel.innerText = "Authenticated! Polling...";
+
+                // Auto-switch to Spotify mode upon return from auth delay
+                setTimeout(() => {
+                    const spotifyMenuBtn = document.querySelector('.menu-item[onclick="switchMode(8, \'spotifyPanel\')"]');
+                    if (spotifyMenuBtn && !spotifyMenuBtn.classList.contains('active')) {
+                        const tempEvent = { currentTarget: spotifyMenuBtn };
+                        // Since switchMode expects an event object in scope, let's just trigger click directly if possible
+                        spotifyMenuBtn.click();
+                    }
+                }, 500);
+
+                setInterval(async () => {
+                    try {
+                        if (!spotifyToken) return;
+                        const response = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+                            headers: { 'Authorization': `Bearer ${spotifyToken}` }
+                        });
+
+                        if (response.status === 200) {
+                            const data = await response.json();
+                            if (data && data.item) {
+                                const albumArtUrl = data.item.album.images[0].url;
+                                const trackName = data.item.name;
+
+                                const label = document.getElementById('spotifyTrackName');
+                                if (label) label.innerText = trackName;
+
+                                const mockupLabel = document.getElementById('mockupSpotifyLabel');
+                                if (mockupLabel) mockupLabel.innerText = trackName.length > 20 ? trackName.substring(0, 20) + "..." : trackName;
+
+                                if (activeMode === 8 && bleChar) {
+                                    const encoder = new TextEncoder();
+                                    const textBytes = encoder.encode(" " + trackName.substring(0, 15));
+                                    const packet = new Uint8Array(2 + textBytes.length);
+                                    packet[0] = 0x07; packet[1] = 0x01;
+                                    packet.set(textBytes, 2);
+                                    await writeBLE(packet);
+                                }
+
+                                extractColorFromImage(albumArtUrl);
+                            }
+                        } else if (response.status === 401) {
+                            const label = document.getElementById('spotifyTrackName');
+                            if (label) label.innerText = "Token expired. Please login.";
+                            spotifyToken = null;
+                            window.localStorage.removeItem('spotify_token');
+                        } else if (response.status === 204) {
+                            const label = document.getElementById('spotifyTrackName');
+                            if (label) label.innerText = "Nothing playing";
+                        }
+                    } catch (err) {
+                        console.error("Error fetching track:", err);
+                    }
+                }, 3000);
+            }
+        })();
+    </script>
+</body>
+
+</html>
